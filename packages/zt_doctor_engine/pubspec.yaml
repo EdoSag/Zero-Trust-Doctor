@@ -1,0 +1,23 @@
+name: zt_doctor_engine
+description: >-
+  The checks of Zero-Trust Doctor in plain Dart: what is read from a
+  Windows or Linux computer, the rules that judge it, the texts and the
+  report. Used by the app and by the command-line tool in bin/.
+publish_to: none
+# Kept equal to the app's version (the app's tests check it).
+version: 0.1.0
+
+environment:
+  sdk: ^3.10.7
+
+executables:
+  zt_doctor:
+
+dependencies:
+  # Nothing with a build hook may be added here: the command-line tool is
+  # built with "dart compile exe", which refuses such packages.
+  args: ^2.6.0
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.0
