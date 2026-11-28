@@ -1,0 +1,59 @@
+name: zerotrust_doctor
+description: "Zero-Trust Doctor: read-only checks that find why a computer or phone misbehaves."
+publish_to: none
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.10.7
+  flutter: ">=3.38.6"
+
+# The core's local store wants the encrypted SQLite build. Doctor keeps no
+# store (it has no account yet), but the setting has to match the other apps
+# for the day it gets one (see Zero-Trust-Core README, "Sync").
+hooks:
+  user_defines:
+    sqlite3:
+      source: sqlite3mc
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  # Shared settings screen, languages and look of every Zero-Trust app.
+  # Never add cryptography_flutter: it breaks the core's key derivation.
+  zero_trust_core:
+    git:
+      url: https://github.com/EdoSag/Zero-Trust-Core.git
+      path: packages/zero_trust_core
+      ref: v1.0.1
+  flutter_riverpod: ^3.5.0
+  intl: any
+  url_launcher: ^6.3.1
+  # Hands a saved report to the phone's share sheet.
+  share_plus: ^13.3.1
+  # Where a report is saved: Downloads on a computer, the app's own folder
+  # on a phone.
+  path_provider: ^2.1.5
+  # The checks themselves, the texts and the report, in plain Dart, with
+  # the command-line tool. Apart from the app so that the tool can be built
+  # with "dart compile exe", which takes no package with a build hook.
+  zt_doctor_engine:
+    path: packages/zt_doctor_engine
+
+dev_dependencies:
+  # The suite's "no tracker code in our own app" check, run on the built APK.
+  # This package does not depend on the core, so it can be newer than the
+  # core pin above.
+  zt_release_checks:
+    git:
+      url: https://github.com/EdoSag/Zero-Trust-Core.git
+      path: packages/zt_release_checks
+      ref: e7822ddee5116cb64bb27d68c5a144558824e98e
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  generate: true
+  uses-material-design: true
