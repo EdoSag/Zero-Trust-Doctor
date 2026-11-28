@@ -61,6 +61,18 @@ enp3s0\t00000000\t0100000A\t0003\t0\t0\t100\t00000000\t0\t0\t0
 enp3s0\t0000000A\t00000000\t0001\t0\t0\t100\t00FFFFFF\t0\t0\t0
 ''';
 
+/// `/proc/net/ipv6_route` of a computer whose router is fe80::1: its own
+/// prefix, the default route, and the kernel's unreachable default.
+const ipv6Route =
+    '20010db8000000000000000000000000 40 00000000000000000000000000000000 00 '
+    '00000000000000000000000000000000 00000064 00000001 00000000 00000001 '
+    'enp3s0\n'
+    '00000000000000000000000000000000 00 00000000000000000000000000000000 00 '
+    'fe800000000000000000000000000001 00000064 00000001 00000000 00000003 '
+    'enp3s0\n'
+    '00000000000000000000000000000000 00 00000000000000000000000000000000 00 '
+    '00000000000000000000000000000000 ffffffff 00000001 00000000 00200200 lo';
+
 const df = '''
 Filesystem     1024-blocks      Used Available Capacity Mounted on
 tmpfs               802932      1900    801032       1% /run
@@ -199,6 +211,13 @@ void main() {
     test('the default gateway is read from hex, least byte first', () {
       expect(parseRoutes(route), ['10.0.0.1']);
       expect(parseRoutes('Iface\tDestination\tGateway\n'), isEmpty);
+    });
+
+    test('the IPv6 default gateway is read from its own table', () {
+      expect(parseIpv6Routes(ipv6Route), ['fe80:0:0:0:0:0:0:1']);
+      expect(parseIpv6Routes(''), isEmpty);
+      // The kernel's own "unreachable" default route names no router.
+      expect(parseIpv6Routes(ipv6Route.split('\n').last), isEmpty);
     });
 
     test('df keeps real, writable disks only', () {
@@ -503,8 +522,9 @@ void main() {
 
     test('with the internet test off, the tester is never called', () async {
       var called = false;
+      final runner = FakeRunner(commands());
       final quiet = LinuxProbe(
-        runner: FakeRunner(commands()),
+        runner: runner,
         net: _Calls(() => called = true),
         readFile: (path) => files()[path],
         interfaces: () async => const [
@@ -517,6 +537,34 @@ void main() {
       expect(called, isFalse);
       expect(facts.network.tested, isFalse);
       expect(rules(facts), contains(Rule.internetNotTested));
+      // Not even the router is pinged: nothing leaves the computer.
+      expect(runner.ran.where((l) => l.startsWith('ping')), isEmpty);
+      expect(facts.network.gateways, ['10.0.0.1']);
+      expect(facts.network.gatewayReachable, isNull);
+      expect(rules(facts), isNot(contains(Rule.gatewayUnreachable)));
+    });
+
+    test('an IPv6-only computer has a gateway, and it is not pinged', () async {
+      final runner = FakeRunner(commands());
+      final facts = await LinuxProbe(
+        runner: runner,
+        net: const FixedNet(
+          NetTestResult(dnsWorks: true, byName: true, byAddress: false),
+        ),
+        readFile: (path) => {
+          ...files(),
+          '/proc/net/route': 'Iface\tDestination\tGateway\tFlags\n',
+          '/proc/net/ipv6_route': ipv6Route,
+        }[path],
+        interfaces: () async => const [
+          InterfaceFacts(name: 'enp3s0', up: true, addresses: ['2001:db8::7']),
+        ],
+        environment: const {},
+        hasSystemd: () => true,
+      ).read();
+      expect(facts.network.gateways, ['fe80:0:0:0:0:0:0:1']);
+      expect(runner.ran.where((l) => l.startsWith('ping')), isEmpty);
+      expect(rules(facts), isNot(contains(Rule.noGateway)));
     });
   });
 }

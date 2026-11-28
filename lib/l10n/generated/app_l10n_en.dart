@@ -145,7 +145,7 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get internetTestHint =>
-      'Looks up the name zerotrust.bz, then opens and closes one connection to zerotrust.bz and one to 9.9.9.9. No data is sent. With this off, a check sends nothing at all.';
+      'Looks up the name zerotrust.bz, then opens and closes one connection to zerotrust.bz and one to 9.9.9.9. No data is sent. On a computer it also pings the router of your own network once. With this off, a check sends nothing at all.';
 
   @override
   String get whatDoctorReads => 'What Doctor reads';

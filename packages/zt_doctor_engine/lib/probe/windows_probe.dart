@@ -34,12 +34,12 @@ class WindowsProbe implements DeviceProbe {
   @override
   Future<DeviceFacts> read({bool testInternet = true}) async {
     final results = await Future.wait<Object?>([
-      runner.run(powershell, const [
+      runner.run(powershell, [
         '-NoLogo',
         '-NoProfile',
         '-NonInteractive',
         '-Command',
-        windowsScript,
+        windowsCommand(testInternet: testInternet),
       ], timeout: const Duration(seconds: 90)),
       testInternet ? net.run() : Future<NetTestResult?>.value(),
     ]);

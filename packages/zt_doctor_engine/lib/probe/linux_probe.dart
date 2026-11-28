@@ -144,7 +144,11 @@ class LinuxProbe implements DeviceProbe {
     }
 
     final routes = readFile('/proc/net/route');
-    final gateways = routes == null ? const <String>[] : parseRoutes(routes);
+    final gateways = [
+      // IPv4 first: it is the one that is pinged.
+      if (routes != null) ...parseRoutes(routes),
+      ...parseIpv6Routes(readFile('/proc/net/ipv6_route') ?? ''),
+    ];
     if (routes == null) {
       errors['network.gateway'] = '/proc/net/route could not be read.';
     }
@@ -162,8 +166,11 @@ class LinuxProbe implements DeviceProbe {
       errors['network.dns'] = '/etc/resolv.conf could not be read.';
     }
 
+    // Part of the internet test: with the test off, not even the router
+    // in the same room gets a packet. IPv4 only: an IPv6 router's address
+    // is only valid together with the adapter's name.
     bool? gatewayReachable;
-    if (gateways.isNotEmpty) {
+    if (tested && gateways.isNotEmpty && gateways.first.contains('.')) {
       final ping = await runner.run('ping', [
         '-c',
         '1',
@@ -505,6 +512,32 @@ List<String> parseRoutes(String text) {
         int.parse(hex.substring(i, i + 2), radix: 16),
     ];
     final address = bytes.join('.');
+    if (!gateways.contains(address)) gateways.add(address);
+  }
+  return gateways;
+}
+
+/// IPv6 default gateways from `/proc/net/ipv6_route`: ten columns of hex
+/// with no header. A default route has an all-zero destination with
+/// prefix length 00; its fifth column is the router.
+List<String> parseIpv6Routes(String text) {
+  final gateways = <String>[];
+  for (final line in text.split('\n')) {
+    final parts = line.trim().split(RegExp(r'\s+'));
+    if (parts.length < 10) continue;
+    final hop = parts[4];
+    final flags = int.tryParse(parts[8], radix: 16) ?? 0;
+    if (parts[0] != '0' * 32 || parts[1] != '00') continue;
+    // 0x2 is RTF_GATEWAY.
+    if (flags & 0x2 == 0 || hop.length != 32 || hop == '0' * 32) continue;
+    final groups = <String>[];
+    for (var i = 0; i < 32; i += 4) {
+      final group = int.tryParse(hop.substring(i, i + 4), radix: 16);
+      if (group == null) break;
+      groups.add(group.toRadixString(16));
+    }
+    if (groups.length != 8) continue;
+    final address = groups.join(':');
     if (!gateways.contains(address)) gateways.add(address);
   }
   return gateways;

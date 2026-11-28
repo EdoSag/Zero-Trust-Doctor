@@ -340,7 +340,7 @@ abstract class AppL10n {
   /// No description provided for @internetTestHint.
   ///
   /// In en, this message translates to:
-  /// **'Looks up the name zerotrust.bz, then opens and closes one connection to zerotrust.bz and one to 9.9.9.9. No data is sent. With this off, a check sends nothing at all.'**
+  /// **'Looks up the name zerotrust.bz, then opens and closes one connection to zerotrust.bz and one to 9.9.9.9. No data is sent. On a computer it also pings the router of your own network once. With this off, a check sends nothing at all.'**
   String get internetTestHint;
 
   /// No description provided for @whatDoctorReads.

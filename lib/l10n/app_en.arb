@@ -44,7 +44,7 @@
   "saveFailed": "The report could not be saved: {error}",
   "@saveFailed": {"placeholders": {"error": {"type": "String"}}},
   "internetTest": "Internet test",
-  "internetTestHint": "Looks up the name zerotrust.bz, then opens and closes one connection to zerotrust.bz and one to 9.9.9.9. No data is sent. With this off, a check sends nothing at all.",
+  "internetTestHint": "Looks up the name zerotrust.bz, then opens and closes one connection to zerotrust.bz and one to 9.9.9.9. No data is sent. On a computer it also pings the router of your own network once. With this off, a check sends nothing at all.",
   "whatDoctorReads": "What Doctor reads",
   "whatDoctorReadsHint": "Every check, and what it looks at",
   "readsIntro": "Doctor only reads. It changes no setting, stops no service and writes nothing but the reports you save yourself. What it reads stays on this device.",

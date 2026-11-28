@@ -408,7 +408,9 @@ List<Finding> _network(DeviceFacts facts) {
   final couldReadAdapters = !facts.errors.containsKey('network.interfaces');
 
   if (!connected) {
-    if (!couldReadAdapters && !android) return found;
+    // Not read is not "none": the part is named as unread and nothing is
+    // said about the connection.
+    if (!couldReadAdapters || (android && n.transport == null)) return found;
     // In airplane mode "not connected" is no news.
     if (n.airplaneMode != true) {
       found.add(
@@ -428,6 +430,8 @@ List<Finding> _network(DeviceFacts facts) {
   }
 
   var hasRealAddress = android;
+  // An IPv4 address that a router gave out.
+  var hasRealIpv4 = false;
   for (final adapter in n.interfaces) {
     if (!adapter.up) continue;
     final selfAssigned = [
@@ -438,6 +442,7 @@ List<Finding> _network(DeviceFacts facts) {
     // Only when it is the adapter's one IPv4 address: Windows keeps a
     // 169.254 address beside a real one on some virtual adapters.
     final ipv4 = adapter.addresses.where((a) => a.contains('.')).toList();
+    if (selfAssigned.length < ipv4.length) hasRealIpv4 = true;
     if (selfAssigned.isNotEmpty && selfAssigned.length == ipv4.length) {
       found.add(
         Finding(
@@ -450,7 +455,9 @@ List<Finding> _network(DeviceFacts facts) {
     }
   }
 
-  if (hasRealAddress &&
+  // Only with an IPv4 address: on an IPv6-only connection the router
+  // announces itself, and a list without it is not a missing gateway.
+  if (hasRealIpv4 &&
       n.gateways.isEmpty &&
       !android &&
       !facts.errors.containsKey('network.gateway')) {

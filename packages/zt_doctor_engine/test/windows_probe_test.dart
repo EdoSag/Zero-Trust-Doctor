@@ -193,21 +193,52 @@ void main() {
         '-NoProfile',
         '-NonInteractive',
         '-Command',
-        windowsScript,
+        '\$ztTestNetwork = \$true\n$windowsScript',
       ]);
       expect(facts.platform, DoctorPlatform.windows);
       expect(facts.network.tested, isTrue);
     });
 
     test('with the internet test off, nothing is tested', () async {
+      final runner = RecordingRunner(printed(healthy()));
       final probe = WindowsProbe(
-        runner: RecordingRunner(printed(healthy())),
+        runner: runner,
         net: const FixedNet(),
         powershell: 'powershell.exe',
       );
       final facts = await probe.read(testInternet: false);
       expect(facts.network.tested, isFalse);
       expect(facts.network.dnsWorks, isNull);
+      // The script is told, and its one ping asks before it runs.
+      expect(
+        runner.arguments!.last,
+        '\$ztTestNetwork = \$false\n$windowsScript',
+      );
+    });
+
+    test('the gateway ping is the only sender, and it asks first', () {
+      final part = RegExp(
+        r"Part 'network\.ping' \{(.*?)\n\}\n",
+        dotAll: true,
+      ).firstMatch(windowsScript)!.group(1)!;
+      expect(part, contains(r'if ($ztTestNetwork -ne $false -and'));
+      expect(
+        'Test-Connection'.allMatches(windowsScript).length,
+        'Test-Connection'.allMatches(part).length,
+      );
+      for (final sender in const [
+        'Test-NetConnection',
+        'Invoke-WebRequest',
+        'Invoke-RestMethod',
+        'Resolve-DnsName',
+        'ping.exe',
+        'nslookup',
+      ]) {
+        expect(windowsScript, isNot(contains(sender)), reason: sender);
+      }
+      for (final on in const [true, false]) {
+        expect(windowsCommand(testInternet: on), isNot(contains('"')));
+      }
     });
   });
 

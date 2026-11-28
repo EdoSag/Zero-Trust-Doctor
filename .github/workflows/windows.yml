@@ -114,6 +114,26 @@ jobs:
           }
           Write-Host "The tool read this computer: $($report.findings.Count) findings, $($missing.Count) parts not read."
 
+          # With the internet test off the script is started with one more
+          # line in front, and must still read the computer without sending
+          # anything: no name lookup, no connection, no ping of the gateway.
+          .\zt-doctor.exe --all --lang en --no-internet-test --json runner-report-quiet.json
+          if ($LASTEXITCODE -ne 0) {
+            Write-Host "::error::With --no-internet-test, zt-doctor ended with exit code $LASTEXITCODE."
+            exit 1
+          }
+          $quiet = Get-Content -Raw -Encoding UTF8 runner-report-quiet.json | ConvertFrom-Json
+          $net = $quiet.facts.network
+          if ($net.tested -ne $false -or $null -ne $net.gatewayReachable -or $null -ne $net.dnsWorks) {
+            Write-Host "::error::With --no-internet-test the report still holds a test result (tested: $($net.tested), gateway: $($net.gatewayReachable), DNS: $($net.dnsWorks))."
+            exit 1
+          }
+          if (-not $quiet.facts.system.osName -or @($quiet.findings | Where-Object { $_.id -eq 'couldNotCheck:all' }).Count -gt 0) {
+            Write-Host "::error::With --no-internet-test the computer could not be read."
+            exit 1
+          }
+          Write-Host "With the internet test off: $($quiet.findings.Count) findings, nothing tested."
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:

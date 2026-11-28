@@ -39,7 +39,8 @@ const DoctorTexts doctorTextsEn = DoctorTexts(
     'sentTested':
         'The internet test looked up the name zerotrust.bz, then opened and '
         'closed one connection to zerotrust.bz and one to 9.9.9.9. No data '
-        'was sent, and nothing else left this device.',
+        'was sent. On a computer, the router of your own network was also '
+        'pinged once. Nothing else left this device.',
     'sentNothing': 'The internet test was off. Nothing left this device.',
     'evidence': 'What Doctor saw',
     'meaning': 'What it likely means',

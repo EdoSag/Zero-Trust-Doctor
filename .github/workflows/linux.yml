@@ -100,6 +100,14 @@ jobs:
             echo "::error::Parts that every Ubuntu has could not be read: $BROKEN"
             exit 1
           fi
+          # With the internet test off nothing is tested: no name lookup, no
+          # connection, no ping of the gateway.
+          ./zt-doctor --all --lang en --no-internet-test --json runner-report-quiet.json > /dev/null
+          QUIET=$(jq -c '.facts.network | [.tested, .gatewayReachable, .dnsWorks]' runner-report-quiet.json)
+          if [ "$QUIET" != "[false,null,null]" ]; then
+            echo "::error::With --no-internet-test the report still holds a test result (tested, gateway, DNS: $QUIET)."
+            exit 1
+          fi
           # Hebrew goes through the same code with other texts.
           ./zt-doctor --lang he --no-internet-test --no-names > /dev/null
           echo "The tool read this computer: $COUNT findings."

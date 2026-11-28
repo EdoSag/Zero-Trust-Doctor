@@ -144,7 +144,7 @@ class AppL10nHe extends AppL10n {
 
   @override
   String get internetTestHint =>
-      'מחפשת את השם zerotrust.bz, ואז פותחת וסוגרת חיבור אחד אל zerotrust.bz וחיבור אחד אל 9.9.9.9. לא נשלח מידע. כשהיא כבויה, בדיקה לא שולחת שום דבר.';
+      'מחפשת את השם zerotrust.bz, ואז פותחת וסוגרת חיבור אחד אל zerotrust.bz וחיבור אחד אל 9.9.9.9. לא נשלח מידע. במחשב היא שולחת גם פינג אחד אל הנתב ברשת שלך. כשהיא כבויה, בדיקה לא שולחת שום דבר.';
 
   @override
   String get whatDoctorReads => 'מה Doctor קורא';

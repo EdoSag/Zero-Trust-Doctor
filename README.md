@@ -41,8 +41,9 @@ them Doctor reads the rest and names what is missing.
 looks up the name `zerotrust.bz`, then opens and closes one connection to
 `zerotrust.bz` and one to `9.9.9.9` (Quad9), both on port 443. No data is
 sent over them. On Windows and Linux the gateway is also pinged once, inside
-your own network. The test can be switched off in Settings, or with
-`--no-internet-test` on the command line. Then a check sends nothing at all.
+your own network, as part of the same test. The test can be switched off in
+Settings, or with `--no-internet-test` on the command line. Then a check
+sends nothing at all, not even that ping.
 
 **The update check, on Android only.** Like every Zero-Trust app installed
 from GitHub, the phone app asks GitHub whether a newer release is out when

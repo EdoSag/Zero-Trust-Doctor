@@ -417,6 +417,61 @@ void main() {
       expect(rulesOf(facts), isNot(contains(Rule.networkOk)));
     });
 
+    test('a phone whose network could not be read is not "no network"', () {
+      final facts = phone(
+        network: const NetworkFacts(),
+        errors: const {'network.interfaces': 'java.lang.SecurityException'},
+      );
+      final found = rulesOf(facts);
+      expect(found, isNot(contains(Rule.noNetwork)));
+      expect(found, isNot(contains(Rule.networkOk)));
+      final missing = check(
+        facts,
+      ).where((f) => f.rule == Rule.couldNotCheck).single;
+      expect(missing.area, CheckArea.network);
+    });
+
+    test('a phone that says "none" has no network', () {
+      final facts = phone(
+        network: const NetworkFacts(transport: 'none', airplaneMode: false),
+      );
+      expect(rulesOf(facts), contains(Rule.noNetwork));
+    });
+
+    test('an IPv4 address without a gateway is a finding', () {
+      final facts = linuxPc(
+        network: const NetworkFacts(
+          interfaces: [
+            InterfaceFacts(name: 'enp3s0', up: true, addresses: ['10.0.0.7']),
+          ],
+          dnsServers: ['10.0.0.1'],
+          dnsWorks: false,
+          reachableByName: false,
+          reachableByAddress: false,
+        ),
+      );
+      expect(rulesOf(facts), contains(Rule.noGateway));
+    });
+
+    test('an IPv6-only connection is not "no gateway"', () {
+      final facts = linuxPc(
+        network: const NetworkFacts(
+          interfaces: [
+            InterfaceFacts(
+              name: 'enp3s0',
+              up: true,
+              addresses: ['2001:db8::7', 'fe80::a00:27ff:fe4e:66a1'],
+            ),
+          ],
+          dnsServers: ['2001:db8::53'],
+          dnsWorks: true,
+          reachableByName: true,
+          reachableByAddress: false,
+        ),
+      );
+      expect(rulesOf(facts), isNot(contains(Rule.noGateway)));
+    });
+
     test('a 169.254 address means no answer from the router', () {
       final facts = windowsPc(
         network: const NetworkFacts(

@@ -13,6 +13,8 @@
 ///   values and fixed names, never the words Windows shows on screen.
 /// - Every part runs in `Part`, so one part that fails (no rights, a
 ///   missing feature) is reported by name and the rest still runs.
+/// - The gateway ping is part of the internet test: [windowsCommand] sets
+///   `$ztTestNetwork` to say whether it may run.
 const String windowsScript = r"""
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
@@ -100,7 +102,7 @@ Part 'network.interfaces' {
 }
 
 Part 'network.ping' {
-  if ($r.gateways -and $r.gateways.Count -gt 0) {
+  if ($ztTestNetwork -ne $false -and $r.gateways -and $r.gateways.Count -gt 0) {
     $r.gatewayReachable = [bool](Test-Connection -ComputerName $r.gateways[0] -Count 1 -Quiet)
   }
 }
@@ -216,3 +218,10 @@ try { $json = [regex]::Replace($json, '[^\x00-\x7F]', { param($m) '\u{0:x4}' -f 
 $json
 'ZT-DOCTOR-END'
 """;
+
+/// The whole command for one check: the script, told first whether the
+/// internet test is on. With it off, the script sends no packet at all.
+String windowsCommand({required bool testInternet}) {
+  final allowed = testInternet ? r'$true' : r'$false';
+  return '\$ztTestNetwork = $allowed\n$windowsScript';
+}
