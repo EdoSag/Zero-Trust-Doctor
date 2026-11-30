@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -38,11 +39,25 @@ final doctorTextsProvider = Provider<DoctorTexts>((ref) {
 class InternetTest extends Notifier<bool> {
   static const _key = 'doctor_internet_test';
   bool _chosen = false;
+  late Future<void> _loaded;
 
   @override
   bool build() {
-    _load();
+    _loaded = _load();
     return true;
+  }
+
+  /// The choice once the stored one is read. A check waits for this, so a
+  /// saved "off" holds even when the check starts first. A store that
+  /// doesn't answer in time counts as off for that check: nothing leaves
+  /// the device on a guess.
+  Future<bool> settled() async {
+    try {
+      await _loaded.timeout(const Duration(seconds: 10));
+    } on TimeoutException {
+      return _chosen && state;
+    }
+    return state;
   }
 
   Future<void> _load() async {
@@ -85,9 +100,10 @@ class CheckController extends AsyncNotifier<DoctorReport?> {
     if (probe == null) return;
     state = const AsyncLoading<DoctorReport?>();
     state = await AsyncValue.guard(() async {
-      final facts = await probe.read(
-        testInternet: ref.read(internetTestProvider),
-      );
+      final testInternet = await ref
+          .read(internetTestProvider.notifier)
+          .settled();
+      final facts = await probe.read(testInternet: testInternet);
       return DoctorReport.of(facts, appVersion: appVersion);
     });
   }
