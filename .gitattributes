@@ -1,0 +1,7 @@
+# One kind of line ending everywhere. The Windows build checks this
+# repository out too, and the checks' texts and the PowerShell script inside
+# the Dart sources must be the same bytes on every machine.
+* text=auto eol=lf
+*.png binary
+*.ico binary
+*.jar binary
