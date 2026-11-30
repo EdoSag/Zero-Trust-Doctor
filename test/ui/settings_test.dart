@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -40,7 +42,7 @@ void main() {
     );
     // The suite's own rows are there too, with the app's version.
     expect(find.text('Language'), findsOneWidget);
-    expect(find.textContaining('Version 0.1.0'), findsOneWidget);
+    expect(find.textContaining('Version 0.1.1'), findsOneWidget);
   });
 
   testWidgets('settings in Hebrew on a small phone with large text', (
@@ -128,6 +130,31 @@ void main() {
       await Future<void>.delayed(Duration.zero);
       expect(container.read(internetTestProvider), isTrue);
       expect(await prefs.read('doctor_internet_test'), 'true');
+    },
+  );
+
+  test(
+    'a check started before the stored "off" is read still keeps off',
+    () async {
+      final prefs = _SlowPreferences();
+      prefs.values['doctor_internet_test'] = 'false';
+      final probe = FakeProbe(windowsPc());
+      final container = ProviderContainer(
+        overrides: [
+          ztPreferencesStoreProvider.overrideWithValue(prefs),
+          deviceProbeProvider.overrideWithValue(probe),
+        ],
+      );
+      addTearDown(container.dispose);
+      // The default shows "on" while the store is still reading.
+      expect(container.read(internetTestProvider), isTrue);
+      await container.read(checkProvider.future); // Ready, as on screen.
+      final run = container.read(checkProvider.notifier).run();
+      await Future<void>.delayed(Duration.zero);
+      expect(probe.reads, isEmpty);
+      prefs.gate.complete();
+      await run;
+      expect(probe.reads, [false]);
     },
   );
 
@@ -219,4 +246,15 @@ void main() {
       expect(key('reads-remote'), findsOneWidget);
     });
   });
+}
+
+/// A store whose reads wait for [gate], like a slow keyring.
+class _SlowPreferences extends InMemoryPreferencesStore {
+  final gate = Completer<void>();
+
+  @override
+  Future<String?> read(String key) async {
+    await gate.future;
+    return super.read(key);
+  }
 }

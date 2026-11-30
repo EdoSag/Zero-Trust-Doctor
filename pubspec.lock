@@ -1034,7 +1034,7 @@ packages:
       path: "packages/zt_doctor_engine"
       relative: true
     source: path
-    version: "0.1.0"
+    version: "0.1.1"
   zt_release_checks:
     dependency: "direct dev"
     description:
