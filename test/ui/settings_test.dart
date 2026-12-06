@@ -42,7 +42,7 @@ void main() {
     );
     // The suite's own rows are there too, with the app's version.
     expect(find.text('Language'), findsOneWidget);
-    expect(find.textContaining('Version 0.1.1'), findsOneWidget);
+    expect(find.textContaining('Version 0.1.2'), findsOneWidget);
   });
 
   testWidgets('settings in Hebrew on a small phone with large text', (

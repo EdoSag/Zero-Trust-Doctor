@@ -5,7 +5,7 @@ description: >-
   report. Used by the app and by the command-line tool in bin/.
 publish_to: none
 # Kept equal to the app's version (the app's tests check it).
-version: 0.1.1
+version: 0.1.2
 
 environment:
   sdk: ^3.10.7
