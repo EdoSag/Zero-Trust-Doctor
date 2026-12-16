@@ -23,24 +23,3 @@ const ZtAppConfig doctorAppConfig = ZtAppConfig(
   // Nothing to lock: Doctor keeps no data.
   autoLockAfter: null,
 );
-
-/// Doctor has no account: it reads the device it runs on and keeps
-/// nothing. The shared settings screen then shows only what needs no
-/// account (language, theme, the app's own rows, About), as in ZT Clock's
-/// Offline edition.
-class NoAccountBackend implements AccountBackend {
-  const NoAccountBackend();
-
-  @override
-  String? get currentUserId => null;
-
-  @override
-  String? get currentEmail => null;
-
-  @override
-  Future<void> signOut() async {}
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) =>
-      throw StateError('ZT Doctor has no account');
-}

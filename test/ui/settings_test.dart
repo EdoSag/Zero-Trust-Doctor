@@ -40,9 +40,12 @@ void main() {
       tester.widget<SwitchListTile>(key('settings-internet-test')).value,
       isTrue,
     );
-    // The suite's own rows are there too, with the app's version.
+    // The suite's own groups are there too, with the app's version on
+    // About; the language sits in its group.
+    expect(find.textContaining('Version 0.1.3'), findsOneWidget);
+    await tester.tap(find.text('Appearance and language'));
+    await tester.pumpAndSettle();
     expect(find.text('Language'), findsOneWidget);
-    expect(find.textContaining('Version 0.1.2'), findsOneWidget);
   });
 
   testWidgets('settings in Hebrew on a small phone with large text', (

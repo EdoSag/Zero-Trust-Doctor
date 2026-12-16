@@ -1014,17 +1014,17 @@ packages:
     dependency: "direct main"
     description:
       path: "packages/zero_trust_core"
-      ref: c1aafc081be6947a727c91726ad5e03f25193e30
-      resolved-ref: c1aafc081be6947a727c91726ad5e03f25193e30
+      ref: 53597a6f53a449e4e6d877410ae1b3071868a85b
+      resolved-ref: 53597a6f53a449e4e6d877410ae1b3071868a85b
       url: "https://github.com/EdoSag/Zero-Trust-Core.git"
     source: git
-    version: "1.3.0"
+    version: "1.4.0"
   zt_crypto:
     dependency: transitive
     description:
       path: "packages/zt_crypto"
-      ref: c1aafc081be6947a727c91726ad5e03f25193e30
-      resolved-ref: c1aafc081be6947a727c91726ad5e03f25193e30
+      ref: 53597a6f53a449e4e6d877410ae1b3071868a85b
+      resolved-ref: 53597a6f53a449e4e6d877410ae1b3071868a85b
       url: "https://github.com/EdoSag/Zero-Trust-Core.git"
     source: git
     version: "0.3.2"
@@ -1034,13 +1034,13 @@ packages:
       path: "packages/zt_doctor_engine"
       relative: true
     source: path
-    version: "0.1.2"
+    version: "0.1.3"
   zt_release_checks:
     dependency: "direct dev"
     description:
       path: "packages/zt_release_checks"
-      ref: c1aafc081be6947a727c91726ad5e03f25193e30
-      resolved-ref: c1aafc081be6947a727c91726ad5e03f25193e30
+      ref: 53597a6f53a449e4e6d877410ae1b3071868a85b
+      resolved-ref: 53597a6f53a449e4e6d877410ae1b3071868a85b
       url: "https://github.com/EdoSag/Zero-Trust-Core.git"
     source: git
     version: "0.2.0"

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:zero_trust_core/zero_trust_core.dart';
 
 import '../app/providers.dart';
@@ -20,28 +19,41 @@ class DoctorSettingsPage extends ConsumerWidget {
       accountOptional: true,
       version: appVersion,
       onSignedOut: () => Navigator.of(context).popUntil((r) => r.isFirst),
-      onOpenUrl: (url) => launchUrl(url, mode: LaunchMode.externalApplication),
       privacyPolicyUrl: Uri.parse('https://zerotrust.bz/privacy'),
       termsUrl: Uri.parse('https://zerotrust.bz/terms'),
       supportUrl: Uri.parse('https://zerotrust.bz/support'),
-      appSection: [
-        SwitchListTile(
-          key: const Key('settings-internet-test'),
-          secondary: const Icon(Icons.public),
-          title: Text(l.internetTest),
-          subtitle: Text(l.internetTestHint),
-          value: ref.watch(internetTestProvider),
-          onChanged: (on) => ref.read(internetTestProvider.notifier).set(on),
-        ),
-        ListTile(
-          key: const Key('settings-reads'),
-          leading: const Icon(Icons.fact_check_outlined),
-          title: Text(l.whatDoctorReads),
-          subtitle: Text(l.whatDoctorReadsHint),
-          trailing: const Icon(Icons.chevron_right),
-          onTap: () => Navigator.of(
-            context,
-          ).push<void>(MaterialPageRoute(builder: (_) => const ReadsPage())),
+      // Doctor's own two rows, on the settings home under its name.
+      groups: [
+        ZtSettingsGroup(
+          id: 'doctor',
+          icon: Icons.troubleshoot,
+          title: ref.watch(ztAppConfigProvider).displayName,
+          inline: true,
+          rows: [
+            ZtSettingsRow.tile(
+              SwitchListTile(
+                key: const Key('settings-internet-test'),
+                secondary: const Icon(Icons.public),
+                title: Text(l.internetTest),
+                subtitle: Text(l.internetTestHint),
+                value: ref.watch(internetTestProvider),
+                onChanged: (on) =>
+                    ref.read(internetTestProvider.notifier).set(on),
+              ),
+            ),
+            ZtSettingsRow.tile(
+              ListTile(
+                key: const Key('settings-reads'),
+                leading: const Icon(Icons.fact_check_outlined),
+                title: Text(l.whatDoctorReads),
+                subtitle: Text(l.whatDoctorReadsHint),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push<void>(
+                  MaterialPageRoute(builder: (_) => const ReadsPage()),
+                ),
+              ),
+            ),
+          ],
         ),
       ],
     );

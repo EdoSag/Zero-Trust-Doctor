@@ -105,7 +105,7 @@ Widget testApp(
       prefs ?? InMemoryPreferencesStore(),
     ),
     accountServiceProvider.overrideWithValue(
-      AccountService(const NoAccountBackend()),
+      AccountService(const ZtNoAccountBackend()),
     ),
     // As the app does it from the language chosen in Settings.
     doctorTextsProvider.overrideWithValue(DoctorTexts.of(locale?.languageCode)),
